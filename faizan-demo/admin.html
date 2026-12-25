@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel — Faizan Communication</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+:root{--bg:#060a13;--card:#0d1524;--line:#1c2a44;--txt:#eef4ff;--mut:#93a7c4;--acc:#00d4ff;--gold:#ffc531;--red:#ef4444;--grn:#22c55e}
+body{background:var(--bg);color:var(--txt)}button{cursor:pointer;border:0;border-radius:9px;padding:9px 13px;font-weight:700}
+.btn{background:linear-gradient(135deg,#00d4ff,#0077ff);color:#fff}.ghost{background:#13203a;color:var(--txt);border:1px solid var(--line)}.danger{background:#450a0a;color:#fca5a5}
+input,select,textarea{background:#081120;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;width:100%}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 60px}
+#login{max-width:400px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;text-align:center}
+#login input{margin:14px 0;text-align:center;font-size:17px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.tab{background:#13203a;color:var(--txt);border:1px solid var(--line)}.tab.on{background:var(--acc);color:#03222e}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{background:linear-gradient(160deg,#101b30,#0a1220);border:1px solid var(--line);border-radius:17px;padding:20px}.stat b{font-size:29px;color:var(--gold);display:block}.stat small{color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;font-size:14px;vertical-align:top}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:18px}
+.form label{font-size:12.5px;color:var(--mut);display:block;margin-bottom:5px}
+.pta{font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px}.pta-official{background:#14532d;color:#86efac}.pta-cpid{background:#713f12;color:#fcd34d}.pta-non{background:#450a0a;color:#fca5a5}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:12px 20px;border-radius:99px;display:none;font-weight:700;z-index:99}
+h1{font-size:26px}h2{margin:8px 0 14px}.mut{color:var(--mut)}
+@media(max-width:700px){table{font-size:12px}td,th{padding:7px}}
+</style></head><body>
+<div id="login"><h1>FAIZAN <span style="color:var(--acc)">COMMUNICATION</span></h1>
+<p class="mut" style="margin-top:8px">Admin Panel Login</p>
+<input type="password" id="pw" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+<button class="btn" style="width:100%" onclick="login()">Login</button>
+<p class="mut" style="margin-top:14px;font-size:13px">Demo password: <b style="color:var(--gold)">admin123</b></p></div>
+
+<div class="wrap" id="panel" style="display:none">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<h1>Admin Panel <span class="mut" style="font-size:15px">— Faizan Communication</span></h1>
+<div><a href="index.html" target="_blank"><button class="ghost">View Storefront</button></a>
+<button class="danger" onclick="location.reload()">Logout</button></div></div>
+<div class="tabs">
+<button class="tab on" onclick="tab('dash',this)">Dashboard</button>
+<button class="tab" onclick="tab('phones',this)">Phones / Stock</button>
+<button class="tab" onclick="tab('deal',this)">Sunday Deal</button>
+<button class="tab" onclick="tab('orders',this)">Orders</button>
+<button class="tab" onclick="tab('settings',this)">Settings</button></div>
+<div id="view"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+
+const FC_KEY='faizan_comm_v1';
+function fcSeed(){const sun=new Date();sun.setDate(sun.getDate()+((7-sun.getDay())%7||7));sun.setHours(23,59,59,0);
+const P=(id,name,brand,price,old,ram,storage,pta,stock,color,battery,camera,display,chip,rating,reviews)=>({id,name,brand,price,old,ram,storage,pta,cond:'10/10',stock,color,battery,camera,display,chip,rating,reviews});
+return{settings:{shop:'Faizan Communication',whatsapp:'923351333246',displayNum:'0335-1333246',announce:'Sunday Deal stock live hai — har phone par saaf likha hai Official PTA, CPID ya Non-PTA. No confusion, no fake promises. COD all over Pakistan.'},
+deal:{ends:sun.toISOString(),ids:[1,2,8]},
+phones:[
+P(1,'Moto Edge 2025','Motorola',64999,74999,'8GB','256GB','official',6,'#334155','5200 mAh','50MP OIS','6.7" pOLED 120Hz','Dimensity 7300',4.8,214),
+P(2,'Moto Edge 2024','Motorola',39999,47999,'8GB','256GB','cpid',9,'#1e3a8a','5000 mAh','50MP OIS','6.6" pOLED 144Hz','Snapdragon 7s Gen 2',4.7,386),
+P(3,'Moto G Power 2026','Motorola',44999,52999,'8GB','128GB','official',5,'#065f46','5200 mAh','50MP','6.8" 120Hz','Dimensity 6300',4.6,98),
+P(4,'Moto G Power 2024 5G','Motorola',28999,34999,'8GB','128GB','cpid',12,'#7c2d12','5000 mAh','50MP OIS','6.7" 120Hz','Dimensity 7020',4.6,512),
+P(5,'Moto G Stylus 2025','Motorola',54999,62999,'8GB','256GB','official',4,'#581c87','5000 mAh','50MP OIS','6.7" pOLED 120Hz','Snapdragon 6 Gen 3',4.7,167),
+P(6,'Moto G Stylus 2024','Motorola',38999,44999,'8GB','256GB','cpid',8,'#0f766e','5000 mAh','50MP OIS','6.7" pOLED 120Hz','Snapdragon 6 Gen 1',4.5,298),
+P(7,'Moto G Stylus 2023 5G','Motorola',27999,32999,'6GB','256GB','non',7,'#713f12','5000 mAh','50MP','6.6" 120Hz','Snapdragon 6 Gen 1',4.4,431),
+P(8,'Xiaomi 13T Pro','Xiaomi',89999,104999,'12GB','512GB','cpid',3,'#111827','5000 mAh','50MP Leica','6.67" AMOLED 144Hz','Dimensity 9200+',4.9,276),
+P(9,'Redmi K40 Gaming','Xiaomi',42999,49999,'12GB','256GB','non',5,'#7f1d1d','5065 mAh','64MP','6.67" OLED 120Hz','Dimensity 1200',4.6,354),
+P(10,'Moto G 5G 2025','Motorola',34999,41999,'8GB','128GB','official',10,'#164e63','5000 mAh','50MP','6.7" 120Hz','Dimensity 6300',4.5,189),
+P(11,'Moto Edge 60 Fusion','Motorola',71999,82999,'12GB','512GB','official',4,'#312e81','5500 mAh','50MP OIS','6.67" pOLED 120Hz','Dimensity 7400',4.8,143),
+P(12,'Xiaomi 13T','Xiaomi',64999,74999,'12GB','256GB','cpid',6,'#374151','5000 mAh','50MP Leica','6.67" AMOLED 144Hz','Dimensity 8200 Ultra',4.7,221)],
+orders:[{id:'FC-1001',name:'Demo Customer',phone:'0300-0000000',city:'Karachi',items:'Moto Edge 2024 x1',total:39999,status:'pending',date:new Date().toISOString()}]}}
+function fcLoad(){try{const d=JSON.parse(localStorage.getItem(FC_KEY));if(d&&d.phones)return d}catch(e){}const d=fcSeed();localStorage.setItem(FC_KEY,JSON.stringify(d));return d}
+function fcSave(d){localStorage.setItem(FC_KEY,JSON.stringify(d))}
+
+let DB=fcLoad(),editId=null;
+const $=id=>document.getElementById(id),rs=n=>'Rs '+Number(n).toLocaleString('en-PK');
+const ptaLbl={official:'OFFICIAL PTA',cpid:'CPID',non:'NON-PTA'};
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function login(){if($('pw').value==='admin123'){$('login').style.display='none';$('panel').style.display='block';dash()}else toast('Wrong password — demo: admin123')}
+function tab(name,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');({dash,phones,deal,orders,settings})[name]()}
+function dash(){const today=new Date().toDateString(),low=DB.phones.filter(p=>p.stock<=3);
+$('view').innerHTML=`<div class="stats">
+<div class="stat"><b>${DB.phones.length}</b><small>Total phone models</small></div>
+<div class="stat"><b>${DB.phones.reduce((s,p)=>s+p.stock,0)}</b><small>Units in stock</small></div>
+<div class="stat"><b>${rs(DB.phones.reduce((s,p)=>s+p.price*p.stock,0))}</b><small>Total stock value</small></div>
+<div class="stat"><b>${DB.orders.filter(o=>new Date(o.date).toDateString()===today).length}</b><small>Orders today</small></div>
+<div class="stat"><b>${DB.orders.filter(o=>o.status==='pending').length}</b><small>Pending orders</small></div>
+<div class="stat"><b style="color:var(--red)">${low.length}</b><small>Low stock (3 or less)</small></div></div>
+<h2 style="margin-top:26px">Low Stock Alert</h2>${low.length?`<table><tr><th>Phone</th><th>PTA</th><th>Price</th><th>Stock</th></tr>${low.map(p=>`<tr><td>${p.name}</td><td><span class="pta pta-${p.pta}">${ptaLbl[p.pta]}</span></td><td>${rs(p.price)}</td><td><b style="color:var(--red)">${p.stock}</b></td></tr>`).join('')}</table>`:'<p class="mut">Sab stock theek hai.</p>'}
+<h2 style="margin-top:26px">Recent Orders</h2>${orderTable(DB.orders.slice(0,5))}`}
+function phones(){const p=DB.phones.find(x=>x.id===editId)||{};
+$('view').innerHTML=`<h2>${editId?'Edit Phone':'Add New Phone'}</h2><div class="form">
+<div><label>Name</label><input id="f_name" value="${p.name||''}" placeholder="Moto Edge 2025"></div>
+<div><label>Brand</label><select id="f_brand"><option ${p.brand==='Motorola'?'selected':''}>Motorola</option><option ${p.brand==='Xiaomi'?'selected':''}>Xiaomi</option><option ${p.brand==='Samsung'?'selected':''}>Samsung</option><option ${p.brand==='Apple'?'selected':''}>Apple</option></select></div>
+<div><label>Price (PKR)</label><input id="f_price" type="number" value="${p.price||''}"></div>
+<div><label>Old Price (PKR)</label><input id="f_old" type="number" value="${p.old||''}"></div>
+<div><label>RAM</label><input id="f_ram" value="${p.ram||'8GB'}"></div>
+<div><label>Storage</label><input id="f_storage" value="${p.storage||'256GB'}"></div>
+<div><label>PTA Status</label><select id="f_pta"><option value="official" ${p.pta==='official'?'selected':''}>Official PTA</option><option value="cpid" ${p.pta==='cpid'?'selected':''}>CPID</option><option value="non" ${p.pta==='non'?'selected':''}>Non-PTA</option></select></div>
+<div><label>Condition</label><input id="f_cond" value="${p.cond||'10/10'}"></div>
+<div><label>Stock Qty</label><input id="f_stock" type="number" value="${p.stock??5}"></div>
+<div><label>Card Colour</label><input id="f_color" type="color" value="${p.color||'#334155'}" style="height:42px;padding:3px"></div>
+<div><label>Battery</label><input id="f_battery" value="${p.battery||'5000 mAh'}"></div>
+<div><label>Camera</label><input id="f_camera" value="${p.camera||'50MP'}"></div>
+<div><label>Display</label><input id="f_display" value="${p.display||'6.7 inch 120Hz'}"></div>
+<div><label>Chipset</label><input id="f_chip" value="${p.chip||''}"></div>
+<div style="align-self:end"><button class="btn" style="width:100%" onclick="savePhone()">${editId?'Save Changes':'Add Phone'}</button></div>
+${editId?'<div style="align-self:end"><button class="ghost" style="width:100%" onclick="editId=null;phones()">Cancel Edit</button></div>':''}
+</div><h2>All Phones (${DB.phones.length})</h2>
+<table><tr><th>Phone</th><th>PTA</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
+${DB.phones.map(p=>`<tr><td><b>${p.name}</b><br><span class="mut">${p.ram}/${p.storage} • ${p.cond}</span></td>
+<td><span class="pta pta-${p.pta}">${ptaLbl[p.pta]}</span></td><td>${rs(p.price)}</td>
+<td>${p.stock<=3?'<b style="color:var(--red)">'+p.stock+'</b>':p.stock}</td>
+<td><button class="ghost" onclick="editId=${p.id};phones();scrollTo(0,0)">Edit</button>
+<button class="danger" onclick="delPhone(${p.id})">Delete</button></td></tr>`).join('')}</table>`}
+function savePhone(){const v=id=>$(id).value.trim();if(!v('f_name')||!v('f_price'))return toast('Name aur price lazmi hai');
+const data={name:v('f_name'),brand:v('f_brand'),price:+v('f_price'),old:+v('f_old')||0,ram:v('f_ram'),storage:v('f_storage'),pta:v('f_pta'),cond:v('f_cond'),stock:+v('f_stock')||0,color:v('f_color'),battery:v('f_battery'),camera:v('f_camera'),display:v('f_display'),chip:v('f_chip')};
+if(editId){Object.assign(DB.phones.find(p=>p.id===editId),data);editId=null;toast('Phone updated — storefront live hai')}
+else{DB.phones.unshift({id:Date.now(),rating:4.6,reviews:0,...data});toast('Phone added — storefront live hai')}
+fcSave(DB);phones()}
+function delPhone(id){if(!confirm('Ye phone delete kar dun?'))return;DB.phones=DB.phones.filter(p=>p.id!==id);DB.deal.ids=DB.deal.ids.filter(d=>d!==id);fcSave(DB);phones();toast('Deleted')}
+function deal(){$('view').innerHTML=`<h2>Sunday Deal Manager</h2><div class="form">
+<div><label>Deal ends (date & time)</label><input id="d_ends" type="datetime-local" value="${DB.deal.ends.slice(0,16)}"></div>
+<div style="align-self:end"><button class="btn" style="width:100%" onclick="saveDeal()">Save Deal</button></div></div>
+<table><tr><th>In Deal?</th><th>Phone</th><th>Price</th><th>Discount</th></tr>
+${DB.phones.map(p=>`<tr><td><input type="checkbox" style="width:auto;transform:scale(1.4)" ${DB.deal.ids.includes(p.id)?'checked':''} onchange="toggleDeal(${p.id},this.checked)"></td>
+<td><b>${p.name}</b></td><td>${rs(p.price)}</td><td>${p.old?Math.round((1-p.price/p.old)*100)+'% off':'—'}</td></tr>`).join('')}</table>
+<p class="mut" style="margin-top:12px">Tick kiye hue phones par storefront par SUNDAY DEAL badge lagega, countdown upar wali date tak chalega.</p>`}
+function toggleDeal(id,on){DB.deal.ids=on?[...new Set([...DB.deal.ids,id])]:DB.deal.ids.filter(d=>d!==id);fcSave(DB);toast('Deal updated')}
+function saveDeal(){DB.deal.ends=new Date($('d_ends').value).toISOString();fcSave(DB);toast('Countdown updated — storefront live hai')}
+function orderTable(list){if(!list.length)return '<p class="mut">Abhi koi order nahi.</p>';
+return `<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
+${list.map(o=>`<tr><td><b>${o.id}</b><br><span class="mut">${new Date(o.date).toLocaleString('en-PK')}</span></td>
+<td>${o.name}<br><span class="mut">${o.phone} • ${o.city}</span></td><td>${o.items}</td><td>${rs(o.total)}</td>
+<td><select style="width:auto" onchange="setStatus('${o.id}',this.value)">
+${['pending','confirmed','delivered','cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table>`}
+function orders(){$('view').innerHTML='<h2>All Orders ('+DB.orders.length+')</h2>'+orderTable(DB.orders)}
+function setStatus(id,s){DB.orders.find(o=>o.id===id).status=s;fcSave(DB);toast('Order '+id+' → '+s)}
+function settings(){$('view').innerHTML=`<h2>Shop Settings</h2><div class="form">
+<div><label>Shop Name</label><input id="s_shop" value="${DB.settings.shop}"></div>
+<div><label>WhatsApp (international, no +)</label><input id="s_wa" value="${DB.settings.whatsapp}"></div>
+<div><label>Display Number</label><input id="s_disp" value="${DB.settings.displayNum}"></div>
+<div style="grid-column:1/-1"><label>Announcement / Hero Text</label><textarea id="s_ann" rows="3">${DB.settings.announce}</textarea></div>
+<div><button class="btn" onclick="saveSettings()">Save Settings</button></div>
+<div><button class="danger" onclick="resetDemo()">Reset Demo Data</button></div></div>
+<p class="mut">Settings save karte hi storefront par live ho jati hain — doosri tab khuli ho to khud update ho jayegi.</p>`}
+function saveSettings(){DB.settings={shop:$('s_shop').value,whatsapp:$('s_wa').value.replace(/\D/g,''),displayNum:$('s_disp').value,announce:$('s_ann').value};fcSave(DB);toast('Settings saved — live hai')}
+function resetDemo(){if(!confirm('Demo data reset kar dun?'))return;localStorage.removeItem(FC_KEY);DB=fcLoad();dash();toast('Demo reset ho gaya')}
+</script></body></html>
